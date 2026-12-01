@@ -102,6 +102,86 @@
           </q-item-section>
         </q-item>
 
+        <!-- Activos del cliente -->
+        <q-item
+          clickable
+          v-ripple
+          to="/activos-cliente"
+          active-class="menu-item-active"
+          class="menu-item border-radius-8"
+        >
+          <q-item-section avatar class="item-icon-section">
+            <q-icon name="verified_user" size="22px" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label class="text-weight-medium">Activos del cliente</q-item-label>
+            <q-item-label caption class="item-caption">Detalle de activos del cliente</q-item-label>
+          </q-item-section>
+          <q-item-section side class="active-indicator-side">
+            <q-icon name="chevron_right" size="18px" class="active-arrow" />
+          </q-item-section>
+        </q-item>
+
+        <!-- Proveedores -->
+        <q-item
+          clickable
+          v-ripple
+          to="/proveedores"
+          active-class="menu-item-active"
+          class="menu-item border-radius-8"
+        >
+          <q-item-section avatar class="item-icon-section">
+            <q-icon name="handshake" size="22px" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label class="text-weight-medium">Proveedores</q-item-label>
+            <q-item-label caption class="item-caption">Padrón de proveedores</q-item-label>
+          </q-item-section>
+          <q-item-section side class="active-indicator-side">
+            <q-icon name="chevron_right" size="18px" class="active-arrow" />
+          </q-item-section>
+        </q-item>
+
+        <!-- Licencias -->
+        <q-item
+          clickable
+          v-ripple
+          to="/licencias"
+          active-class="menu-item-active"
+          class="menu-item border-radius-8"
+        >
+          <q-item-section avatar class="item-icon-section">
+            <q-icon name="lock" size="22px" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label class="text-weight-medium">Licencias</q-item-label>
+            <q-item-label caption class="item-caption">Detalle de licencias</q-item-label>
+          </q-item-section>
+          <q-item-section side class="active-indicator-side">
+            <q-icon name="chevron_right" size="18px" class="active-arrow" />
+          </q-item-section>
+        </q-item>
+
+        <!-- Ordenes -->
+        <q-item
+          clickable
+          v-ripple
+          to="/ordenes"
+          active-class="menu-item-active"
+          class="menu-item border-radius-8"
+        >
+          <q-item-section avatar class="item-icon-section">
+            <q-icon name="receipt_long" size="22px" />
+          </q-item-section>
+          <q-item-section>
+            <q-item-label class="text-weight-medium">Ordenes</q-item-label>
+            <q-item-label caption class="item-caption">Padrón de ordenes</q-item-label>
+          </q-item-section>
+          <q-item-section side class="active-indicator-side">
+            <q-icon name="chevron_right" size="18px" class="active-arrow" />
+          </q-item-section>
+        </q-item>
+
         <!-- Conceptos -->
         <q-item
           clickable

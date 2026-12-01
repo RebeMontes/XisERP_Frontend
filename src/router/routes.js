@@ -10,6 +10,10 @@ const routes = [
       { path: 'empresas', name: 'empresas', component: () => import('@/pages/CompaniesPage.vue') },
       { path: 'conceptos', name: 'conceptos', component: () => import('@/pages/ConceptsPage.vue') },
       { path: 'productos', name: 'productos', component: () => import('@/pages/ProductsPage.vue') },
+      { path: 'ordenes', name: 'ordenes', component: () => import('@/pages/OrdersPage.vue') },
+      { path: 'activos-cliente', name: 'activos-cliente', component: () => import('@/pages/CustomerAssetsPage.vue') },
+      { path: 'licencias', name: 'licencias', component: () => import('@/pages/LicensesPage.vue') },
+      { path: 'proveedores', name: 'proveedores', component: () => import('@/pages/SuppliersPage.vue') },
       {
         path: 'usuarios',
         name: 'usuarios',

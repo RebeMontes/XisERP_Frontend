@@ -189,7 +189,7 @@
                   color="primary"
                   icon="edit"
                   class="action-btn"
-                  @click="openEditDialog(props.row)"
+                  @click="openUpdateOrderModal(props.row)"
                 >
                   <q-tooltip>Editar orden</q-tooltip>
                 </q-btn>
@@ -242,6 +242,13 @@
       :order="selectedViewOrder"
       @saved="onOrderSaved"
     />
+
+    <UpdateServiceOrderForm
+      v-if="selectedUpdateOrder"
+      v-model="updateOrderVisible"
+      :order="selectedUpdateOrder"
+      @saved="onOrderSaved"
+    />
   </q-page>
 </template>
 
@@ -251,8 +258,12 @@ import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
 import OrderFormDialog from '@/components/orders/OrderFormDialog.vue'
 import ShowServiceOrder from '@/components/orders/ShowServiceOrder.vue'
+import UpdateServiceOrderForm from '@/components/orders/UpdateServiceOrderForm.vue'
 
 const $q = useQuasar()
+
+const updateOrderVisible = ref(false)
+const selectedUpdateOrder = ref(null)
 
 const loading = ref(false)
 const orders = ref([])
@@ -284,7 +295,6 @@ const pagination = ref({
   rowsNumber: 0,
 })
 
-// Definición exacta de columnas basadas en la imagen solicitada
 const columns = [
   {
     name: 'order_number',
@@ -396,12 +406,11 @@ function openCreateDialog() {
   dialogVisible.value = true
 }
 
-function openEditDialog(order) {
-  selectedOrder.value = { ...order }
-  dialogVisible.value = true
+function openUpdateOrderModal(order) {
+  selectedUpdateOrder.value = order
+  updateOrderVisible.value = true
 }
 
-// Función para abrir la vista/modal de "Ver orden" y diagnóstico
 function openViewOrderModal(order) {
   selectedViewOrder.value = order
   viewOrderVisible.value = true

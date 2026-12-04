@@ -57,7 +57,7 @@
                 <div class="col-12 col-sm-6">
                   <q-input
                     v-model="form.tax_id"
-                    :label="form.requires_tax_invoice ? 'RFC / Tax ID *' : 'RFC / Tax ID'"
+                    :label="form.requires_tax_invoice ? 'RFC / Identificación fiscal *' : 'RFC / Identificación fiscal'"
                     outlined
                     dense
                     maxlength="13"
@@ -69,7 +69,7 @@
                 <div class="col-12">
                   <q-checkbox
                     v-model="form.requires_tax_invoice"
-                    label="Aplica compra fiscal (requiere RFC / Tax ID)"
+                    label="Aplica compra fiscal (requiere RFC / identificación fiscal)"
                     color="primary"
                   />
                 </div>
@@ -251,10 +251,10 @@ const taxIdRules = [
   (val) => {
     const trimmed = val ? String(val).trim() : ''
     if (form.requires_tax_invoice && !trimmed) {
-      return 'El RFC / Tax ID es obligatorio para compras fiscales'
+      return 'El RFC o la identificación fiscal es obligatorio para compras fiscales'
     }
     if (trimmed && (trimmed.length < 12 || trimmed.length > 13)) {
-      return 'El RFC / Tax ID debe tener entre 12 y 13 caracteres'
+      return 'El RFC o la identificación fiscal debe tener entre 12 y 13 caracteres'
     }
     return true
   },

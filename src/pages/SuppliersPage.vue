@@ -131,7 +131,7 @@
                   Comercial: {{ props.row.trade_name }}
                 </span>
                 <span class="text-caption text-grey-7">
-                  RFC / Tax ID: {{ props.row.taxid || 'No registrado' }}
+                  RFC / Identificación fiscal: {{ props.row.taxid || 'No registrado' }}
                 </span>
               </div>
             </q-td>
@@ -249,7 +249,7 @@
                       <b>Nombre Comercial:</b> {{ props.row.trade_name || 'No registrado' }}
                     </div>
                     <div class="text-caption text-grey-8">
-                      <b>RFC / Tax ID:</b> {{ props.row.taxid || 'No registrado' }}
+                      <b>RFC / Identificación fiscal:</b> {{ props.row.taxid || 'No registrado' }}
                     </div>
                     <div class="text-caption text-grey-8">
                       <b>Condiciones de Pago:</b> {{ props.row.payment_terms || 'No especificadas' }}
@@ -329,6 +329,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
 import SupplierFormDialog from '@/components/suppliers/SupplierFormDialog.vue'
+import { activeStatusFilterOptions } from '@/constants/options'
 
 const $q = useQuasar()
 
@@ -344,11 +345,7 @@ const filters = reactive({
   status: '',
 })
 
-const statusFilterOptions = [
-  { label: 'Todos los estados', value: '' },
-  { label: 'Solo Activos', value: 'active' },
-  { label: 'Solo Inactivos', value: 'inactive' },
-]
+const statusFilterOptions = activeStatusFilterOptions
 
 const pagination = ref({
   sortBy: 'legal_name',

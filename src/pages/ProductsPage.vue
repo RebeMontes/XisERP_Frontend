@@ -152,11 +152,11 @@
               </div>
             </q-td>
 
-            <!-- Columna Stock -->
+            <!-- Columna de existencias -->
             <q-td key="stock" :props="props">
               <div class="column items-start">
                 <q-badge :color="props.row.stock_quantity <= (props.row.minimum_stock || 0) ? 'negative' : 'positive'" class="text-weight-bold q-px-sm">
-                  Stock: {{ props.row.stock_quantity }}
+                  Existencias: {{ props.row.stock_quantity }}
                 </q-badge>
                 <span class="text-caption text-grey-6 q-mt-xs" v-if="props.row.storage_location">
                   Ubicación: {{ props.row.storage_location }}
@@ -258,8 +258,8 @@
                     <div class="text-weight-bold text-primary q-mb-xs row items-center">
                       <q-icon name="warehouse" size="18px" class="q-mr-xs" /> Control de Inventario
                     </div>
-                    <div class="text-caption text-grey-8"><b>Controla Stock:</b> {{ props.row.track_inventory ? 'Sí' : 'No' }}</div>
-                    <div class="text-caption text-grey-8"><b>Stock Mínimo:</b> {{ props.row.minimum_stock ?? 'N/D' }}</div>
+                    <div class="text-caption text-grey-8"><b>Controla existencias:</b> {{ props.row.track_inventory ? 'Sí' : 'No' }}</div>
+                    <div class="text-caption text-grey-8"><b>Existencias mínimas:</b> {{ props.row.minimum_stock ?? 'N/D' }}</div>
                     <div class="text-caption text-grey-8"><b>Ubicación:</b> {{ props.row.storage_location || 'No especificada' }}</div>
                     <div class="text-caption text-grey-8"><b>Precio Mayoreo:</b> ${{ Number(props.row.wholesale_price || 0).toFixed(2) }}</div>
                     <div class="text-caption text-grey-8"><b>Ruta Imagen:</b> {{ props.row.image_path || 'No especificada' }}</div>
@@ -316,6 +316,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
 import ProductFormDialog from '@/components/products/ProductFormDialog.vue'
+import { activeStatusFilterOptions } from '@/constants/options'
 
 const $q = useQuasar()
 
@@ -331,11 +332,7 @@ const filters = reactive({
   status: '',
 })
 
-const statusFilterOptions = [
-  { label: 'Todos los estados', value: '' },
-  { label: 'Solo Activos', value: 'active' },
-  { label: 'Solo Inactivos', value: 'inactive' },
-]
+const statusFilterOptions = activeStatusFilterOptions
 
 const pagination = ref({
   sortBy: 'description',

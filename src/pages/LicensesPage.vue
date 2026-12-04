@@ -192,7 +192,7 @@
                 class="q-px-sm status-chip-active text-weight-bold"
               >
                 <span class="status-dot dot-active q-mr-xs"></span>
-                Activa
+                {{ statusLabel(props.row.status) }}
               </q-chip>
               <q-chip
                 v-else-if="props.row.status === 'pending'"
@@ -200,7 +200,7 @@
                 class="q-px-sm status-chip-pending text-weight-bold"
               >
                 <span class="status-dot dot-pending q-mr-xs"></span>
-                Pendiente
+                {{ statusLabel(props.row.status) }}
               </q-chip>
               <q-chip v-else dense class="q-px-sm status-chip-inactive text-weight-bold">
                 <span class="status-dot dot-inactive q-mr-xs"></span>
@@ -324,6 +324,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
 import LicenseFormDialog from '@/components/licenses/LicenseFormDialog.vue'
+import { licenseStatusFilterOptions, licenseStatusOptions } from '@/constants/options'
 
 const $q = useQuasar()
 
@@ -339,14 +340,7 @@ const filters = reactive({
   status: '',
 })
 
-const statusFilterOptions = [
-  { label: 'Todos los estados', value: '' },
-  { label: 'Pendientes', value: 'pending' },
-  { label: 'Activas', value: 'active' },
-  { label: 'Vencidas', value: 'expired' },
-  { label: 'Suspendidas', value: 'suspended' },
-  { label: 'Canceladas', value: 'cancelled' },
-]
+const statusFilterOptions = licenseStatusFilterOptions
 
 const pagination = ref({
   sortBy: 'product_name',
@@ -367,14 +361,7 @@ const columns = [
 ]
 
 function statusLabel(status) {
-  const map = {
-    pending: 'Pendiente',
-    active: 'Activa',
-    expired: 'Vencida',
-    suspended: 'Suspendida',
-    cancelled: 'Cancelada',
-  }
-  return map[status] || status || 'Pendiente'
+  return licenseStatusOptions.find(option => option.value === status)?.label || status || 'Pendiente'
 }
 
 // Cargar licencias con filtros y paginación desde el backend

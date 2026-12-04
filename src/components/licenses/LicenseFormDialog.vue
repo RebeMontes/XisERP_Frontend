@@ -345,6 +345,7 @@
 import { ref, reactive, watch, computed, onMounted } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
+import { licenseStatusOptions } from '@/constants/options'
 
 const props = defineProps({
   modelValue: { type: Boolean, required: true },
@@ -362,13 +363,7 @@ const assetOptions = ref([])
 const productOptions = ref([])
 const serviceOrderOptions = ref([])
 
-const statusOptions = [
-  { label: 'Pendiente', value: 'pending' },
-  { label: 'Activa', value: 'active' },
-  { label: 'Vencida', value: 'expired' },
-  { label: 'Suspendida', value: 'suspended' },
-  { label: 'Cancelada', value: 'cancelled' },
-]
+const statusOptions = licenseStatusOptions
 
 const isOpen = computed({
   get: () => props.modelValue,

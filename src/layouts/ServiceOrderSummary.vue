@@ -22,20 +22,22 @@
 <script setup>
 import { computed } from 'vue'
 import { date } from 'quasar'
+import { serviceOrderPriorityOptions, serviceOrderStatusOptions } from '@/constants/options'
 
 const props = defineProps({
   order: { type: Object, required: true },
 })
 
-const PRIORITIES = { normal: 'Normal', urgent: 'Urgente', high: 'Alta' }
-const STATUSES = { received: 'Recibido', in_progress: 'En Proceso', completed: 'Finalizado', delivered: 'Entregado' }
-
 const money = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })
 const fmtDate = (v) => (v ? date.formatDate(v, 'DD/MM/YYYY HH:mm') : '—')
 const fmtMoney = (v) => money.format(Number(v) || 0)
 
-const priorityLabel = computed(() => PRIORITIES[props.order.priority] ?? props.order.priority)
-const statusLabel = computed(() => STATUSES[props.order.status] ?? props.order.status)
+const priorityLabel = computed(() =>
+  serviceOrderPriorityOptions.find(option => option.value === props.order.priority)?.label ?? props.order.priority
+)
+const statusLabel = computed(() =>
+  serviceOrderStatusOptions.find(option => option.value === props.order.status)?.label ?? props.order.status
+)
 
 const fields = computed(() => {
   const o = props.order

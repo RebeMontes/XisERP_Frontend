@@ -294,7 +294,7 @@
                   <q-input v-model.number="form.subtotal" type="number" step="0.01" min="0" label="Subtotal ($)" outlined dense />
                 </div>
                 <div class="col-12 col-sm-4">
-                  <q-input v-model.number="form.tax_amount" type="number" step="0.01" min="0" label="Impuestos / Tax ($)" outlined dense />
+                  <q-input v-model.number="form.tax_amount" type="number" step="0.01" min="0" label="Impuestos ($)" outlined dense />
                 </div>
                 <div class="col-12 col-sm-4">
                   <q-input :model-value="total" type="number" label="Total ($)" outlined dense readonly class="bg-grey-2" />
@@ -341,6 +341,7 @@
 import { ref, reactive, watch, computed } from 'vue'
 import { useQuasar, date } from 'quasar'
 import { api } from '@/boot/axios'
+import { customerAssetStatusOptions, serviceOrderPriorityOptions, serviceOrderStatusOptions } from '@/constants/options'
 import CustomerFormDialog from '@/components/customers/CustomerFormDialog.vue'
 import UserFormDialog from '@/components/users/UserFormDialog.vue'
 
@@ -365,23 +366,9 @@ const categoryOptions = ref([])
 const subcategoryOptions = ref([])
 const clientAssetOptions = ref([])
 
-const priorityOptions = [
-  { label: 'Normal', value: 'normal' },
-  { label: 'Urgente', value: 'urgent' },
-  { label: 'Alta', value: 'high' },
-]
-
-const statusOptions = [
-  { label: 'Recibido', value: 'received' },
-  { label: 'En Proceso', value: 'in_progress' },
-  { label: 'Finalizado', value: 'completed' },
-  { label: 'Entregado', value: 'delivered' },
-]
-
-const assetStatusOptions = [
-  { label: 'Activo', value: 'active' },
-  { label: 'Inactivo', value: 'inactive' },
-]
+const priorityOptions = serviceOrderPriorityOptions
+const statusOptions = serviceOrderStatusOptions
+const assetStatusOptions = customerAssetStatusOptions
 
 const isOpen = computed({
   get: () => props.modelValue,
@@ -486,12 +473,19 @@ function filterProducts(val, update) {
 async function loadCustomerAssets(customerId) {
   clientAssetOptions.value = []
   if (!customerId) return
-  const res = await api.get(`/customers/${customerId}/assets`).catch(() => null)
-  const list = res?.data?.data || res?.data || []
-  clientAssetOptions.value = list.map(a => ({
-    label: `${a.name} (Serie: ${a.serial_number || 'N/A'})`,
-    value: a.id,
-  }))
+  try {
+    const { data } = await api.get('/customer-assets', {
+      params: { customer_id: customerId, perPage: -1 },
+    })
+    const list = Array.isArray(data) ? data : (data?.data ?? [])
+    clientAssetOptions.value = list.map(a => ({
+      label: `${a.name} (Serie: ${a.serial_number || 'No disponible'})`,
+      value: a.id,
+    }))
+  } catch (e) {
+    console.error('Error al cargar activos del cliente', e.response?.status, e.response?.data)
+    $q.notify({ type: 'negative', message: 'No se pudieron cargar los equipos del cliente.', position: 'top-right' })
+  }
 }
 
 function onCustomerChange(customerId) {
@@ -536,6 +530,7 @@ watch(isOpen, (open) => {
     fetchNextFolio()
   }
 }, { immediate: true })
+
 
 // ---- Envío ----
 function buildPayload() {

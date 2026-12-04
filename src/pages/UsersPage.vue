@@ -285,6 +285,7 @@ import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
 import { useAuthStore } from '@/stores/auth'
 import UserFormDialog from '@/components/users/UserFormDialog.vue'
+import { activeStatusFilterOptions, userRoleFilterOptions } from '@/constants/options'
 
 const $q = useQuasar()
 const authStore = useAuthStore()
@@ -302,17 +303,8 @@ const filters = reactive({
   status: '',
 })
 
-const roleFilterOptions = [
-  { label: 'Todos los roles', value: '' },
-  { label: 'Administradores', value: 'admin' },
-  { label: 'Técnicos', value: 'technician' },
-]
-
-const statusFilterOptions = [
-  { label: 'Todos los estados', value: '' },
-  { label: 'Solo Activos', value: 'active' },
-  { label: 'Solo Inactivos', value: 'inactive' },
-]
+const roleFilterOptions = userRoleFilterOptions
+const statusFilterOptions = activeStatusFilterOptions
 
 // Paginación y ordenamiento inicial: alfabético por nombre (A-Z)
 const pagination = ref({

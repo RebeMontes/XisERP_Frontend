@@ -175,7 +175,7 @@
               </q-chip>
               <q-chip v-else dense class="q-px-sm status-chip-inactive text-weight-bold">
                 <span class="status-dot dot-inactive q-mr-xs"></span>
-                {{ props.row.status }}
+                {{ assetStatusLabel(props.row.status) }}
               </q-chip>
             </q-td>
 
@@ -285,6 +285,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
 import CustomerAssetFormDialog from '@/components/customer_assets/CustomerAssetFormDialog.vue'
+import { activeStatusFilterOptions, customerAssetStatusOptions } from '@/constants/options'
 
 const $q = useQuasar()
 
@@ -300,11 +301,7 @@ const filters = reactive({
   status: '',
 })
 
-const statusFilterOptions = [
-  { label: 'Todos los estados', value: '' },
-  { label: 'Activos', value: 'active' },
-  { label: 'Inactivos / Bajas', value: 'inactive' },
-]
+const statusFilterOptions = activeStatusFilterOptions
 
 const pagination = ref({
   sortBy: 'name',
@@ -323,6 +320,9 @@ const columns = [
   { name: 'status', label: 'Estado', align: 'left', field: 'status', sortable: true },
   { name: 'actions', label: 'Acciones', align: 'right' },
 ]
+
+const assetStatusLabel = (status) =>
+  customerAssetStatusOptions.find(option => option.value === status)?.label || status
 
 // Cargar activos con filtros y paginación desde el backend
 async function loadAssets() {

@@ -3,7 +3,7 @@
     <q-card class="bg-white">
       <q-card-section class="row items-center justify-between q-py-sm">
         <div class="text-h6 text-weight-bold text-dark">
-          Recepción y diagnóstico
+          Actualizar recepción y diagnóstico
         </div>
         <q-btn icon="close" flat round dense @click="isOpen = false" />
       </q-card-section>
@@ -24,7 +24,7 @@
           <!-- Solo lectura -->
           <ServiceOrderSummary :order="currentOrder" class="q-mb-lg" />
 
-          <q-form @submit="onSubmit">
+          <q-form @submit="onSubmit" @validation-error="onValidationError">
             <!-- UPDATE: service_orders -->
             <div class="text-subtitle1 text-weight-bold q-mb-sm">Modificar Orden</div>
             <q-card bordered flat class="q-pa-md q-mb-lg bg-grey-1">
@@ -119,7 +119,7 @@
                     type="number"
                     step="0.01"
                     min="0"
-                    label="Impuestos / Tax ($) *"
+                    label="Impuestos ($) *"
                     outlined
                     dense
                     :rules="[required]"
@@ -201,12 +201,12 @@
 
               <!-- UPDATE: service_order_diagnostics -->
               <q-expansion-item
+                v-model="row.diagnosticExpanded"
                 icon="biotech"
                 label="Diagnóstico Técnico"
                 header-class="text-weight-bold text-primary"
                 class="bg-white rounded-borders"
                 style="border: 1px solid #e2e8f0;"
-                :default-opened="hasDiagnostic(row.diagnostic)"
               >
                 <div class="row q-col-gutter-sm q-pa-md">
                   <div class="col-12">
@@ -222,20 +222,40 @@
                   </div>
 
                   <div class="col-12 col-sm-4">
-                    <q-input
+                    <q-select
                       v-model="row.diagnostic.result_code"
+                      :options="diagnosticResultOptions"
+                      emit-value
+                      map-options
                       label="Resultado *"
                       outlined
                       dense
-                      maxlength="40"
                       :rules="[requiredIfDiagnostic(row)]"
                     />
                   </div>
                   <div class="col-12 col-sm-4">
-                    <q-select v-model="row.diagnostic.severity" :options="severityOptions" emit-value map-options clearable outlined dense label="Severidad" />
+                    <q-select
+                      v-model="row.diagnostic.severity"
+                      :options="severityOptions"
+                      emit-value
+                      map-options
+                      clearable
+                      outlined
+                      dense
+                      label="Severidad"
+                    />
                   </div>
                   <div class="col-12 col-sm-4">
-                    <q-input v-model="row.diagnostic.cause_type" label="Tipo de Causa" outlined dense maxlength="20" />
+                    <q-select
+                      v-model="row.diagnostic.cause_type"
+                      :options="diagnosticCauseTypeOptions"
+                      emit-value
+                      map-options
+                      clearable
+                      label="Tipo de Causa"
+                      outlined
+                      dense
+                    />
                   </div>
 
                   <div class="col-12 col-sm-6">
@@ -269,26 +289,26 @@
                   <div class="col-12">
                     <q-separator class="q-mb-sm" />
                     <div class="row items-center justify-between q-mb-xs">
-                      <div class="text-caption text-weight-bold text-grey-8">Pruebas Realizadas (nuevas):</div>
+                      <div class="text-caption text-weight-bold text-grey-8">Pruebas Realizadas:</div>
                       <q-btn flat dense color="primary" icon="add" label="Agregar prueba" size="sm" @click="addTest(row)" />
                     </div>
 
                     <q-card v-for="(test, tIndex) in row.new_tests" :key="test.uid" flat bordered class="q-pa-sm q-mb-sm">
                       <div class="row q-col-gutter-sm items-start">
                         <div class="col-12 col-sm-6">
-                          <q-input v-model="test.test_name" label="Prueba *" outlined dense maxlength="150" :rules="[required]" />
+                          <q-input v-model="test.test_name" label="Prueba *" outlined dense maxlength="120" :rules="[required]" />
                         </div>
                         <div class="col-12 col-sm-6">
-                          <q-input v-model="test.tool_used" label="Herramienta Utilizada" outlined dense maxlength="150" />
+                          <q-input v-model="test.tool_used" label="Herramienta Utilizada" outlined dense maxlength="120" />
                         </div>
                         <div class="col-12 col-sm-6">
-                          <q-input v-model="test.result" type="textarea" label="Resultado" outlined dense rows="2" />
+                          <q-input v-model="test.result" type="textarea" label="Resultado *" outlined dense rows="2" :rules="[required]" />
                         </div>
                         <div class="col-12 col-sm-6">
                           <q-input v-model="test.notes" type="textarea" label="Notas" outlined dense rows="2" />
                         </div>
                         <div class="col-12 col-sm-5">
-                          <q-input v-model="test.status" label="Estatus" outlined dense maxlength="30" />
+                          <q-input v-model="test.status" label="Estatus" outlined dense maxlength="20" />
                         </div>
                         <div class="col-12 col-sm-6">
                           <q-input v-model="test.performed_at" type="datetime-local" label="Fecha de la Prueba" outlined dense stack-label />
@@ -322,7 +342,7 @@
               <q-btn
                 type="submit"
                 color="primary"
-                label="Guardar Recepción y Diagnóstico"
+                label="Actualizar Recepción y Diagnóstico"
                 no-caps
                 unelevated
                 :loading="saving"
@@ -340,6 +360,13 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
+import {
+  diagnosticCauseTypeOptions,
+  diagnosticResultOptions,
+  diagnosticSeverityOptions,
+  serviceOrderPriorityOptions,
+  serviceOrderStatusOptions,
+} from '@/constants/options'
 import ServiceOrderSummary from '@/layouts/ServiceOrderSummary.vue'
 
 const props = defineProps({
@@ -364,30 +391,16 @@ const technicianFiltered = ref([])
 const clientAssetOptions = ref([])
 const assetToAdd = ref(null)
 
-const priorityOptions = [
-  { label: 'Normal', value: 'normal' },
-  { label: 'Urgente', value: 'urgent' },
-  { label: 'Alta', value: 'high' },
-]
-const statusOptions = [
-  { label: 'Recibido', value: 'received' },
-  { label: 'En Proceso', value: 'in_progress' },
-  { label: 'Finalizado', value: 'completed' },
-  { label: 'Entregado', value: 'delivered' },
-]
-const severityOptions = [
-  { label: 'Baja', value: 'baja' },
-  { label: 'Media', value: 'media' },
-  { label: 'Alta', value: 'alta' },
-]
-
-const VALID_SEVERITIES = ['baja', 'media', 'alta']
+const priorityOptions = serviceOrderPriorityOptions
+const statusOptions = serviceOrderStatusOptions
+const severityOptions = diagnosticSeverityOptions
+const VALID_SEVERITIES = diagnosticSeverityOptions.map(({ value }) => value)
 
 // ---- Helpers ----
 let uidCounter = 0
 const round2 = (n) => Number(n.toFixed(2))
 const toInputDate = (v) => (v ? String(v).replace(' ', 'T').slice(0, 16) : '')
-const assetLabel = (a) => (a ? `${a.name} (Serie: ${a.serial_number || 'N/A'})` : 'Equipo')
+const assetLabel = (a) => (a ? `${a.name} (Serie: ${a.serial_number || 'No disponible'})` : 'Equipo')
 const normalizeSeverity = (val) => {
   if (!val || typeof val !== 'string') return null
   const normalized = val.trim().toLowerCase()
@@ -453,15 +466,33 @@ const hasDiagnostic = (d) =>
 const diagnosticActive = (row) => hasDiagnostic(row.diagnostic) || row.new_tests.length > 0
 const requiredIfDiagnostic = (row) => (val) => !diagnosticActive(row) || required(val)
 
-const addTest = (row) => row.new_tests.push({
-  uid: ++uidCounter,
-  test_name: '',
-  tool_used: '',
-  result: '',
-  status: '',
-  notes: '',
-  performed_at: '',
-})
+function onValidationError() {
+  rows.value.forEach((row) => {
+    if (diagnosticActive(row)) row.diagnosticExpanded = true
+  })
+  $q.notify({
+    type: 'negative',
+    message: 'Completa los campos obligatorios marcados antes de actualizar.',
+    position: 'top-right',
+  })
+  requestAnimationFrame(() => {
+    const firstError = document.querySelector('.q-field--error')
+    firstError?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  })
+}
+
+const addTest = (row) => {
+  row.diagnosticExpanded = true
+  row.new_tests.push({
+    uid: ++uidCounter,
+    test_name: '',
+    tool_used: '',
+    result: '',
+    status: '',
+    notes: '',
+    performed_at: '',
+  })
+}
 const removeTest = (row, index) => row.new_tests.splice(index, 1)
 
 // ---- service_order_assets ----
@@ -477,6 +508,7 @@ function toRow(a) {
     physical_condition: a.physical_condition ?? '',
     reception_notes: a.reception_notes ?? '',
     accessories: a.accessories ?? [],
+    diagnosticExpanded: hasDiagnostic(d ?? {}) || Boolean(d?.tests?.length),
     diagnostic: d
       ? {
           diagnosis_text: d.diagnosis_text ?? '',
@@ -490,7 +522,17 @@ function toRow(a) {
           diagnosed_at: toInputDate(d.diagnosed_at),
         }
       : blankDiagnostic(),
-    new_tests: [],
+    new_tests: Array.isArray(d?.tests)
+      ? d.tests.map(test => ({
+          uid: ++uidCounter,
+          test_name: test.test_name ?? '',
+          tool_used: test.tool_used ?? '',
+          result: test.result ?? '',
+          status: test.status ?? '',
+          notes: test.notes ?? '',
+          performed_at: toInputDate(test.performed_at),
+        }))
+      : [],
   }
 }
 
@@ -511,6 +553,7 @@ function addRow(assetId) {
     physical_condition: '',
     reception_notes: '',
     accessories: [],
+    diagnosticExpanded: false,
     diagnostic: blankDiagnostic(),
     new_tests: [],
   })
@@ -540,10 +583,18 @@ async function loadOrder() {
 }
 
 async function loadClientAssets(customerId) {
+  clientAssetOptions.value = []
   if (!customerId) return
-  const res = await api.get(`/customers/${customerId}/assets`).catch(() => null)
-  const list = res?.data?.data || res?.data || []
-  clientAssetOptions.value = list.map(a => ({ label: assetLabel(a), value: a.id }))
+  try {
+    const { data } = await api.get('/customer-assets', {
+      params: { customer_id: customerId, perPage: -1 },
+    })
+    const list = Array.isArray(data) ? data : (data?.data ?? [])
+    clientAssetOptions.value = list.map(a => ({ label: assetLabel(a), value: a.id }))
+  } catch (e) {
+    console.error('Error al cargar activos del cliente', e.response?.status, e.response?.data)
+    $q.notify({ type: 'negative', message: 'No se pudieron cargar los equipos del cliente.', position: 'top-right' })
+  }
 }
 
 async function loadTechnicians() {
@@ -576,7 +627,14 @@ function buildPayload() {
 }
 
 async function onSubmit() {
-  if (!currentOrder.value?.id) return
+  if (!currentOrder.value?.id) {
+    $q.notify({
+      type: 'negative',
+      message: 'No se pudo identificar la orden que se va a actualizar.',
+      position: 'top-right',
+    })
+    return
+  }
   saving.value = true
   try {
     const { data } = await api.post(`/service-orders/${currentOrder.value.id}/update`, buildPayload())

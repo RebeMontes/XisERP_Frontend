@@ -45,7 +45,7 @@
                 <div class="col-12 col-sm-6">
                   <q-input
                     v-model="form.taxid"
-                    label="RFC / Tax ID"
+                    label="RFC / Identificación fiscal"
                     outlined
                     dense
                     placeholder="Ej. XAXX010101000"

@@ -168,6 +168,16 @@
             <!-- 6. Acciones (Incluye Ver Orden, Editar y Eliminar) -->
             <q-td key="actions" :props="props" class="text-right">
               <div class="row items-center justify-end q-gutter-x-xs no-wrap">
+                <q-btn
+                  flat
+                  no-caps
+                  label="PDF"
+                  icon="picture_as_pdf"
+                  :loading="pdfLoadingOrderId === props.row.id"
+                  :disable="pdfLoadingOrderId !== null"
+                  @click="downloadOrderPdf(props.row)"
+                />
+
                 <!-- Botón Ver Orden / Diagnóstico -->
                 <q-btn
                   flat
@@ -259,6 +269,7 @@ import { api } from '@/boot/axios'
 import OrderFormDialog from '@/components/orders/OrderFormDialog.vue'
 import ShowServiceOrder from '@/components/orders/ShowServiceOrder.vue'
 import UpdateServiceOrderForm from '@/components/orders/UpdateServiceOrderForm.vue'
+import { serviceOrderStatusFilterOptions, serviceOrderStatusOptions } from '@/constants/options'
 
 const $q = useQuasar()
 
@@ -266,6 +277,7 @@ const updateOrderVisible = ref(false)
 const selectedUpdateOrder = ref(null)
 
 const loading = ref(false)
+const pdfLoadingOrderId = ref(null)
 const orders = ref([])
 const totalOrders = ref(0)
 
@@ -279,13 +291,28 @@ const filters = reactive({
   status: '',
 })
 
-const statusFilterOptions = [
-  { label: 'Todos los estatus', value: '' },
-  { label: 'Recibido', value: 'received' },
-  { label: 'En proceso', value: 'in_progress' },
-  { label: 'Finalizado', value: 'completed' },
-  { label: 'Entregado', value: 'delivered' },
-]
+const statusFilterOptions = serviceOrderStatusFilterOptions
+
+async function downloadOrderPdf(order) {
+  pdfLoadingOrderId.value = order.id
+  let objectUrl
+  let link
+  try {
+    const { data } = await api.get(`/service-orders/${order.id}/pdf`, { responseType: 'blob' })
+    objectUrl = URL.createObjectURL(data)
+    link = document.createElement('a')
+    link.href = objectUrl
+    link.download = `Orden-${order.order_number}.pdf`
+    document.body.appendChild(link)
+    link.click()
+  } catch {
+    $q.notify({ type: 'negative', message: 'No se pudo generar el PDF.', position: 'top-right' })
+  } finally {
+    link?.remove()
+    if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+    pdfLoadingOrderId.value = null
+  }
+}
 
 const pagination = ref({
   sortBy: 'order_number',
@@ -349,13 +376,7 @@ function getStatusColor(status) {
 }
 
 function formatStatus(status) {
-  const labels = {
-    received: 'Recibido',
-    in_progress: 'En Proceso',
-    completed: 'Finalizado',
-    delivered: 'Entregado'
-  }
-  return labels[status] || status || 'N/D'
+  return serviceOrderStatusOptions.find(option => option.value === status)?.label || status || 'N/D'
 }
 
 // Cargar órdenes asegurando traer las relaciones de cliente y activos

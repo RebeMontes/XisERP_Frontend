@@ -186,6 +186,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
+import { userRoleOptions } from '@/constants/options'
 
 const props = defineProps({
   modelValue: {
@@ -207,22 +208,7 @@ const showPassword = ref(false)
 const saving = ref(false)
 const serverError = ref('')
 
-const roleOptions = [
-  {
-    label: 'Administrador',
-    value: 'admin',
-    icon: 'admin_panel_settings',
-    color: 'primary',
-    description: 'Acceso total y configuración del ERP',
-  },
-  {
-    label: 'Técnico',
-    value: 'technician',
-    icon: 'engineering',
-    color: 'secondary',
-    description: 'Recepción, diagnóstico y reparación de equipos',
-  },
-]
+const roleOptions = userRoleOptions
 
 const form = reactive({
   name: '',

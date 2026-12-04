@@ -239,7 +239,7 @@
                 <div class="col-12 col-sm-4">
                   <q-input
                     v-model.number="form.stock_quantity"
-                    label="Cantidad en Stock"
+                    label="Cantidad en existencias"
                     type="number"
                     outlined
                     dense
@@ -248,7 +248,7 @@
                 <div class="col-12 col-sm-4">
                   <q-input
                     v-model.number="form.minimum_stock"
-                    label="Stock Mínimo"
+                    label="Existencias mínimas"
                     type="number"
                     outlined
                     dense

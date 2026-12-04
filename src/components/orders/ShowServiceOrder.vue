@@ -19,6 +19,15 @@
       <div class="text-h6 text-weight-bold text-dark row items-center q-mb-md">
         <q-icon name="assignment" color="primary" class="q-mr-xs" size="24px" />
         Orden de Servicio {{ currentOrder.order_number }}
+        <q-space />
+        <q-btn
+          flat
+          no-caps
+          label="PDF"
+          icon="picture_as_pdf"
+          :loading="pdfLoading"
+          @click="downloadOrderPdf(currentOrder)"
+        />
       </div>
 
       <!-- Solo lectura -->
@@ -87,7 +96,18 @@
               <q-input v-model="row.reception_notes" type="textarea" label="Notas de Recepción" outlined dense rows="2" />
             </div>
             <div class="col-12">
-              <q-input v-model="row.accessories_text" label="Accesorios (separados por coma)" outlined dense hint="Ej. Cargador, Funda, Memoria SD" />
+              <q-select
+                v-model="row.accessories"
+                multiple
+                use-chips
+                use-input
+                new-value-mode="add-unique"
+                hide-dropdown-icon
+                outlined
+                dense
+                label="Accesorios"
+                hint="Escribe y presiona Enter para agregar (Ej. Cargador, Funda)"
+              />
             </div>
           </div>
 
@@ -119,7 +139,7 @@
               <div class="col-12 col-sm-4">
                 <q-select
                   v-model="row.diagnostic.result_code"
-                  :options="resultOptions"
+                  :options="diagnosticResultOptions"
                   emit-value
                   map-options
                   clearable
@@ -133,7 +153,7 @@
                 <q-select v-model="row.diagnostic.severity" :options="severityOptions" emit-value map-options clearable outlined dense label="Severidad" />
               </div>
               <div class="col-12 col-sm-4">
-                <q-select v-model="row.diagnostic.cause_type" :options="causeTypeOptions" emit-value map-options clearable outlined dense label="Tipo de Causa" />
+                <q-select v-model="row.diagnostic.cause_type" :options="diagnosticCauseTypeOptions" emit-value map-options clearable outlined dense label="Tipo de Causa" />
               </div>
 
               <div class="col-12">
@@ -211,6 +231,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
+import { diagnosticCauseTypeOptions, diagnosticResultOptions, diagnosticSeverityOptions, serviceOrderAssetStatusOptions } from '@/constants/options'
 import ServiceOrderSummary from '@/layouts/ServiceOrderSummary.vue'
 
 const $q = useQuasar()
@@ -229,6 +250,7 @@ const isOpen = computed({
 
 const loading = ref(true)
 const saving = ref(false)
+const pdfLoading = ref(false)
 const currentOrder = ref(null)
 const rows = ref([])
 const technicianOptions = ref([])
@@ -236,39 +258,14 @@ const clientAssetOptions = ref([])
 const assetToAdd = ref(null)
 
 // Catálogos fijos: ajusta los valores a los códigos que use tu sistema
-const resultOptions = [
-  { label: 'Reparable', value: 'repairable' },
-  { label: 'Requiere refacciones', value: 'needs_parts' },
-  { label: 'No reparable', value: 'not_repairable' },
-  { label: 'Sin falla', value: 'no_fault' },
-]
-const severityOptions = [
-  { label: 'Baja', value: 'low' },
-  { label: 'Media', value: 'medium' },
-  { label: 'Alta', value: 'high' },
-  { label: 'Crítica', value: 'critical' },
-]
-const causeTypeOptions = [
-  { label: 'Desgaste', value: 'wear' },
-  { label: 'Mal uso', value: 'misuse' },
-  { label: 'Defecto de fábrica', value: 'manufacturing' },
-  { label: 'Ambiental', value: 'environmental' },
-  { label: 'Desconocida', value: 'unknown' },
-]
+const severityOptions = diagnosticSeverityOptions
 
 // Estatus del equipo dentro de la orden: ajusta los valores a los que use tu sistema
-const assetStatusOptions = [
-  { label: 'Recibido', value: 'received' },
-  { label: 'En diagnóstico', value: 'in_diagnosis' },
-  { label: 'Diagnosticado', value: 'diagnosed' },
-  { label: 'En reparación', value: 'in_repair' },
-  { label: 'Reparado', value: 'repaired' },
-  { label: 'Entregado', value: 'delivered' },
-]
+const assetStatusOptions = serviceOrderAssetStatusOptions
 
 // ---- Helpers de datos ----
 const toInputDate = (v) => (v ? String(v).replace(' ', 'T').slice(0, 16) : '')
-const assetLabel = (a) => (a ? `${a.name} (Serie: ${a.serial_number || 'N/A'})` : 'Equipo')
+const assetLabel = (a) => (a ? `${a.name} (Serie: ${a.serial_number || 'No disponible'})` : 'Equipo')
 
 const blankDiagnostic = () => ({
   technician_id: currentOrder.value?.technician_id ?? null,
@@ -302,7 +299,7 @@ function toRow(a) {
     requested_service: a.requested_service ?? '',
     physical_condition: a.physical_condition ?? '',
     reception_notes: a.reception_notes ?? '',
-    accessories_text: (a.accessories ?? []).join(', '),
+    accessories: a.accessories ?? [],
     diagnostic: d
       ? {
           technician_id: d.technician_id,
@@ -336,9 +333,18 @@ async function loadOrder(silent = false) {
 }
 
 async function loadClientAssets(customerId) {
-  const res = await api.get(`/customers/${customerId}/assets`).catch(() => null)
-  const list = res?.data?.data || res?.data || []
-  clientAssetOptions.value = list.map(a => ({ label: assetLabel(a), value: a.id }))
+  clientAssetOptions.value = []
+  if (!customerId) return
+  try {
+    const { data } = await api.get('/customer-assets', {
+      params: { customer_id: customerId, perPage: -1 },
+    })
+    const list = Array.isArray(data) ? data : (data?.data ?? [])
+    clientAssetOptions.value = list.map(a => ({ label: assetLabel(a), value: a.id }))
+  } catch (e) {
+    console.error('Error al cargar activos del cliente', e.response?.status, e.response?.data)
+    $q.notify({ type: 'negative', message: 'No se pudieron cargar los equipos del cliente.', position: 'top-right' })
+  }
 }
 
 async function loadTechnicians() {
@@ -365,13 +371,34 @@ function addRow(assetId) {
     requested_service: '',
     physical_condition: '',
     reception_notes: '',
-    accessories_text: '',
+    accessories: [],
     diagnostic: blankDiagnostic(),
   })
   assetToAdd.value = null
 }
 
 const removeRow = (index) => rows.value.splice(index, 1)
+
+async function downloadOrderPdf(order) {
+  pdfLoading.value = true
+  let objectUrl
+  let link
+  try {
+    const { data } = await api.get(`/service-orders/${order.id}/pdf`, { responseType: 'blob' })
+    objectUrl = URL.createObjectURL(data)
+    link = document.createElement('a')
+    link.href = objectUrl
+    link.download = `Orden-${order.order_number}.pdf`
+    document.body.appendChild(link)
+    link.click()
+  } catch {
+    $q.notify({ type: 'negative', message: 'No se pudo generar el PDF.', position: 'top-right' })
+  } finally {
+    link?.remove()
+    if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+    pdfLoading.value = false
+  }
+}
 
 // ---- Envío ----
 function buildPayload() {
@@ -385,7 +412,7 @@ function buildPayload() {
       requested_service: r.requested_service,
       physical_condition: r.physical_condition,
       reception_notes: r.reception_notes,
-      accessories: r.accessories_text.split(',').map(a => a.trim()).filter(Boolean),
+      accessories: r.accessories,
       diagnostic: hasDiagnostic(r.diagnostic) ? r.diagnostic : null,
     })),
   }
@@ -394,7 +421,7 @@ function buildPayload() {
 async function onSubmit() {
   saving.value = true
   try {
-    await api.put(`/service-orders/${currentOrder.value.id}/reception`, buildPayload())
+    await api.post(`/service-orders/${currentOrder.value.id}/reception`, buildPayload())
     $q.notify({ type: 'positive', message: 'Recepción y diagnóstico guardados correctamente.', position: 'top-right' })
     await loadOrder(true)
     emit('saved')

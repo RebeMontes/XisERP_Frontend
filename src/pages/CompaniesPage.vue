@@ -306,6 +306,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
 import CompanyFormDialog from '@/components/companies/CompanyFormDialog.vue'
+import { activeStatusFilterOptions } from '@/constants/options'
 
 const $q = useQuasar()
 
@@ -321,11 +322,7 @@ const filters = reactive({
   status: '',
 })
 
-const statusFilterOptions = [
-  { label: 'Todos los estados', value: '' },
-  { label: 'Solo Activos', value: 'active' },
-  { label: 'Solo Inactivos', value: 'inactive' },
-]
+const statusFilterOptions = activeStatusFilterOptions
 
 const pagination = ref({
   sortBy: 'legal_name',

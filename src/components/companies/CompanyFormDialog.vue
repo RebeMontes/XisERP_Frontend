@@ -36,7 +36,7 @@
                 <div class="col-12 col-sm-6">
                   <q-input
                     v-model="form.tax_id"
-                    label="RFC / Tax ID"
+                    label="RFC / Identificación fiscal"
                     outlined
                     dense
                     placeholder="Ej. XAXX010101000"
@@ -62,7 +62,7 @@
                 <div class="col-12 col-sm-6">
                   <q-input
                     v-model="form.personal_id"
-                    label="CURP / Personal ID"
+                    label="CURP / Identificación personal"
                     outlined
                     dense
                   />

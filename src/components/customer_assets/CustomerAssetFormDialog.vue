@@ -330,6 +330,7 @@
 import { ref, reactive, watch, computed, onMounted } from 'vue'
 import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
+import { customerAssetStatusOptions } from '@/constants/options'
 import QuickAddDialog from '@/components/concepts/QuickAddDialog.vue'
 
 const showQuickModal = ref(false)
@@ -353,12 +354,7 @@ const categoryOptions = ref([])
 const subcategoryOptions = ref([])
 const brandOptions = ref([])
 
-const statusOptions = [
-  { label: 'Activo', value: 'active' },
-  { label: 'Inactivo / Fuera de servicio', value: 'inactive' },
-  { label: 'En Mantenimiento', value: 'maintenance' },
-  { label: 'Dado de Baja', value: 'retired' },
-]
+const statusOptions = customerAssetStatusOptions
 
 const isOpen = computed({
   get: () => props.modelValue,

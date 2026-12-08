@@ -209,6 +209,31 @@
           @update:model-value="addRow"
         />
 
+        <div class="row items-center justify-between q-mb-sm">
+          <div class="text-subtitle1 text-weight-bold">Licencias</div>
+          <q-btn outline dense no-caps color="primary" icon="autorenew" label="Renovar licencia" class="q-px-sm" @click="showRenew = true" />
+        </div>
+
+        <q-card v-if="currentOrder.licenses?.length || currentOrder.license_renewals?.length" bordered flat class="q-pa-md q-mb-lg bg-grey-1">
+          <div v-if="currentOrder.licenses?.length" class="q-mb-md">
+            <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">Licencias de la orden:</div>
+            <div v-for="l in currentOrder.licenses" :key="l.id">
+              {{ l.product_name }} · {{ licenseStatusLabel(l.status) }} · vence {{ fmtDate(l.expiration_date) }}
+              <span v-if="l.license_key_last_five"> · Clave: ••••• {{ l.license_key_last_five }}</span>
+            </div>
+          </div>
+          
+          <div v-if="currentOrder.license_renewals?.length">
+            <div class="text-caption text-weight-bold text-grey-8 q-mb-xs">Renovaciones de esta orden:</div>
+            <div v-for="r in currentOrder.license_renewals" :key="r.id">
+              {{ r.license?.product_name }}: {{ fmtDate(r.previous_expiration_date) }} → {{ fmtDate(r.new_expiration_date) }}
+              · ${{ Number(r.renewal_cost).toFixed(2) }}
+            </div>
+          </div>
+        </q-card>
+
+        <license-renew-form-dialog v-model="showRenew" :service-order="currentOrder" @saved="loadOrder" />
+
         <div class="row justify-end">
           <q-btn
             type="submit"
@@ -233,6 +258,7 @@ import { useQuasar } from 'quasar'
 import { api } from '@/boot/axios'
 import { diagnosticCauseTypeOptions, diagnosticResultOptions, diagnosticSeverityOptions, serviceOrderAssetStatusOptions } from '@/constants/options'
 import ServiceOrderSummary from '@/layouts/ServiceOrderSummary.vue'
+import LicenseRenewFormDialog from '@/components/licenses/LicenseRenewFormDialog.vue'
 
 const $q = useQuasar()
 
@@ -242,6 +268,12 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'saved'])
+
+const showRenew = ref(false)
+
+const licenseStatusLabel = (s) =>
+  ({ pending: 'Pendiente', active: 'Activa', expired: 'Vencida', suspended: 'Suspendida', cancelled: 'Cancelada' }[s] ?? s)
+const fmtDate = (v) => (v ? String(v).slice(0, 10).split('-').reverse().join('/') : '—')
 
 const isOpen = computed({
   get: () => props.modelValue,

@@ -180,6 +180,7 @@
 
                 <!-- Botón Ver Orden / Diagnóstico -->
                 <q-btn
+                  v-if="props.row.status !== 'delivered'"
                   flat
                   round
                   dense
@@ -193,6 +194,7 @@
 
                 <!-- Botón Editar -->
                 <q-btn
+                  v-if="props.row.status !== 'delivered'"
                   flat
                   round
                   dense

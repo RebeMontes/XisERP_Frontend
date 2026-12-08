@@ -340,6 +340,7 @@
 
             <div class="row justify-end">
               <q-btn
+                v-if="!isLocked"
                 type="submit"
                 color="primary"
                 label="Actualizar Recepción y Diagnóstico"
@@ -385,6 +386,7 @@ const isOpen = computed({
 const loading = ref(true)
 const saving = ref(false)
 const currentOrder = ref(null)
+const isLocked = computed(() => currentOrder.value?.status === 'delivered')
 const rows = ref([])
 const technicianOptions = ref([])
 const technicianFiltered = ref([])
@@ -626,6 +628,21 @@ function buildPayload() {
   }
 }
 
+function confirmDelivered() {
+  return new Promise((resolve) => {
+    $q.dialog({
+      title: 'Confirmar entrega',
+      message: 'Una vez entregada, la orden ya no podrá modificarse. ¿Deseas continuar?',
+      persistent: true,
+      cancel: { label: 'Cancelar', flat: true, noCaps: true },
+      ok: { label: 'Sí, marcar como entregada', color: 'primary', noCaps: true },
+    })
+      .onOk(() => resolve(true))
+      .onCancel(() => resolve(false))
+      .onDismiss(() => resolve(false))
+  })
+}
+
 async function onSubmit() {
   if (!currentOrder.value?.id) {
     $q.notify({
@@ -635,6 +652,10 @@ async function onSubmit() {
     })
     return
   }
+if (orderForm.status === 'delivered' && currentOrder.value?.status !== 'delivered') {
+    if (!(await confirmDelivered())) return
+  }
+
   saving.value = true
   try {
     const { data } = await api.post(`/service-orders/${currentOrder.value.id}/update`, buildPayload())

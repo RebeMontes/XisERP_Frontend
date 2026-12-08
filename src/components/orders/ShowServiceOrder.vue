@@ -196,6 +196,7 @@
 
         <!-- Agregar otro equipo del cliente a la orden -->
         <q-select
+          v-if="!isLocked"
           v-model="assetToAdd"
           :options="availableAssetOptions"
           emit-value
@@ -236,6 +237,7 @@
 
         <div class="row justify-end">
           <q-btn
+            v-if="!isLocked"
             type="submit"
             color="primary"
             label="Guardar Recepción y Diagnóstico"
@@ -284,15 +286,14 @@ const loading = ref(true)
 const saving = ref(false)
 const pdfLoading = ref(false)
 const currentOrder = ref(null)
+const isLocked = computed(() => currentOrder.value?.status === 'delivered')
 const rows = ref([])
 const technicianOptions = ref([])
 const clientAssetOptions = ref([])
 const assetToAdd = ref(null)
 
-// Catálogos fijos: ajusta los valores a los códigos que use tu sistema
 const severityOptions = diagnosticSeverityOptions
 
-// Estatus del equipo dentro de la orden: ajusta los valores a los que use tu sistema
 const assetStatusOptions = serviceOrderAssetStatusOptions
 
 // ---- Helpers de datos ----
